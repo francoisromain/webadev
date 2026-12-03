@@ -21,6 +21,7 @@ A web dev server with live reload, written in Rust.
 - Custom IP/port support
 - Serve under a URL path prefix
 - Add headers
+- No cache on files and 404s (default to `Cache-Control: no-store`, override with `--header`)
 
 > If you need to bundle and serve, check [Bundla](https://crates.io/crates/bundla).
 
@@ -38,7 +39,7 @@ webadev
 ### Options
 
 - `--dir` / `-d`: directory to serve (default: `.`)
-- `--port` / `-p`: port to run on (default: random free port)
+- `--port` / `-p`: port to run on (default: 0, random free port)
 - `--ip` / `-i`: IP address to bind to (default: 127.0.0.1, use `0.0.0.0` to access from other devices)
 - `--open` / `-o`: open the page in the browser on start (default: false)
 - `--filter` / `-f` `<suffixes>`: comma-separated file name suffixes to watch (default: all; e.g. `--filter html,css` or `--filter one-file.html`). An item matches when the file name equals `<item>` or ends with `.<item>`. Items are lowercased, a leading dot or path separator is rejected, and empty items are ignored.

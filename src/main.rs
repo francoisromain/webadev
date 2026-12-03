@@ -16,24 +16,18 @@ struct Args {
     dir: PathBuf,
 
     /// Port to listen on (0 = random free port)
-    #[arg(
-        short,
-        long,
-        default_value = "0",
-        hide_default_value = true,
-        value_name = "PORT"
-    )]
+    #[arg(short, long, default_value = "0", value_name = "PORT")]
     port: u16,
 
-    /// IP address to bind to
+    /// IP address to bind to (`--ip 0.0.0.0`` to access from other devices)
     #[arg(short, long, default_value = "127.0.0.1", value_name = "IP")]
     ip: IpAddr,
 
-    /// Open the page in the browser on start
+    /// Open the page in the browser on start [default: false]
     #[arg(short, long)]
     open: bool,
 
-    /// Additional HTTP header to send with every response (repeatable)
+    /// Additional HTTP header to send with every response, repeatable (e.g. `--header "Access-Control-Allow-Origin: *"`)
     #[arg(long, value_name = "NAME: VALUE")]
     header: Vec<String>,
 
@@ -41,7 +35,7 @@ struct Args {
     #[arg(long, default_value = "index.html", value_name = "FILE")]
     index: String,
 
-    /// URL path prefix to serve under, must start with `/`, e.g. `--base /app` (default: none)
+    /// URL path prefix to serve under, must start with `/` (e.g. `--base /app`)
     #[arg(
         long,
         default_value = "",
@@ -50,8 +44,7 @@ struct Args {
     )]
     base: String,
 
-    /// File name suffixes to watch, comma-separated, e.g. `html` or `one-file.html`
-    /// (default: all)
+    /// File name suffixes to watch, comma-separated (e.g. `--filter html` or `--filter one-file.html`) [default: all]
     #[arg(long, short, value_name = "SUFFIXES")]
     filter: Vec<String>,
 }

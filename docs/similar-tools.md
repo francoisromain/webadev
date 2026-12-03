@@ -21,7 +21,7 @@
 | **Custom headers** | yes (`--header`, repeatable) | no | no |
 | **Compression** | no | no | gzip + brotli |
 | **SPA fallback** | no | no | yes (`--spa`) |
-| **Production mode / cache** | no (`no-cache` on everything) | no | yes: ETag, `no-store`/`no-cache`/immutable headers |
+| **Production mode / cache** | no (`no-store` on everything) | no | yes: ETag, `no-store`/`no-cache`/immutable headers |
 | **Security headers** | no | no | yes (X-Content-Type-Options, X-Frame-Options, Referrer-Policy) |
 | **Browser open** | `--open` | `--open`/`--browser` | `--open` (+ `BROWSER` env) |
 | **Default host/port** | 127.0.0.1:0 (random free port) | **0.0.0.0:0** (LAN, random port) | 127.0.0.1:3030 (tries 3030–3039) |

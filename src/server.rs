@@ -442,17 +442,21 @@ fn html_response_build(body: impl Into<Bytes>) -> Response {
 }
 
 fn html_not_found_build() -> Response {
+    // A rebuild can happen right after a 404; never let the browser keep it.
     Response::builder()
         .status(StatusCode::NOT_FOUND)
+        .header(header::CACHE_CONTROL, "no-store")
         .body(Body::empty())
         .expect("failed to build response")
 }
 
 fn file_response_build(content_type: &str, body: impl Into<Body>) -> Response {
+    // Dev responses have nothing worth reusing. `no-store` keeps freshness
+    // independent of validators, so CSS `@import` targets are always refetched.
     Response::builder()
         .status(StatusCode::OK)
         .header(header::CONTENT_TYPE, content_type)
-        .header(header::CACHE_CONTROL, "no-cache")
+        .header(header::CACHE_CONTROL, "no-store")
         .body(body.into())
         .expect("failed to build response")
 }
@@ -756,6 +760,30 @@ mod tests {
 
     async fn headers_get(app: &Router, uri: &str) -> HeaderMap {
         request(app, uri).await.into_parts().0.headers
+    }
+
+    async fn status_headers_get(app: &Router, uri: &str) -> (StatusCode, HeaderMap) {
+        let (parts, _) = request(app, uri).await.into_parts();
+        (parts.status, parts.headers)
+    }
+
+    #[tokio::test]
+    async fn static_file_has_no_store_by_default() {
+        let dir = tempdir().unwrap();
+        write(dir.path().join("style.css"), "body {}").unwrap();
+        let app = test_app(dir.path());
+        let (status, headers) = status_headers_get(&app, "/style.css").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers["Cache-Control"], "no-store");
+    }
+
+    #[tokio::test]
+    async fn missing_file_is_404_with_no_store() {
+        let dir = tempdir().unwrap();
+        let app = test_app(dir.path());
+        let (status, headers) = status_headers_get(&app, "/missing.css").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(headers["Cache-Control"], "no-store");
     }
 
     #[tokio::test]
